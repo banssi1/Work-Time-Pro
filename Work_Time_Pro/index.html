@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>
+
+        Work Time Pro
+
+    </title>
+
+    <link rel="icon" href="data:image/svg+xml,
+        <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'>
+            <text y='.9em' font-size='90'>⌛</text>
+        </svg>">
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+
+            --bg: #121212;
+            --card: #1d1d1d;
+            --input: #252525;
+            --border: #333;
+
+            --text: #f0f0f0;
+            --muted: #9e9e9e;
+
+            --accent: #4a90e2;
+
+            --green: #81c784;
+            --yellow: #ffd54f;
+            --orange: #ffb74d;
+            --red: #ef5350;
+
+        }
+
+
+        body.light {
+
+            --bg: #f3f5f8;
+
+            --card: #ffffff;
+
+            --input: #f0f0f0;
+
+            --border: #dddddd;
+
+            --text: #222;
+
+            --muted: #666;
+
+        }
+
+
+        * {
+
+            box-sizing: border-box;
+
+        }
+
+
+        body {
+
+            margin: 0;
+
+            background: var(--bg);
+
+            color: var(--text);
+
+            font-family: 'Inter', sans-serif;
+
+            display: flex;
+
+            justify-content: center;
+
+            padding: 25px;
+
+        }
+
+
+        .container {
+
+            width: 440px;
+
+            background: var(--card);
+
+            border: 1px solid var(--border);
+
+            border-radius: 24px;
+
+            padding: 25px;
+
+            box-shadow:
+
+                0 10px 35px rgba(0, 0, 0, .35);
+
+        }
+
+
+        .header {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 25px;
+
+        }
+
+
+        h1 {
+
+            margin: 0;
+
+            font-size: 28px;
+
+        }
+
+
+        .theme-toggle {
+
+            width: 50px;
+
+            height: 50px;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            border-radius: 50%;
+
+            background:
+
+                rgba(255, 255, 255, .05);
+
+            cursor: pointer;
+
+            transition: .5s;
+
+            font-size: 22px;
+
+        }
+
+
+        .theme-toggle:hover {
+
+            transform:
+
+                rotate(180deg) scale(1.1);
+
+        }
+
+
+        .row {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 18px;
+
+        }
+
+
+        label {
+
+            color: var(--muted);
+
+            font-weight: 500;
+
+        }
+
+
+        .time-input {
+
+            display: flex;
+
+            gap: 10px;
+
+            align-items: center;
+
+        }
+
+
+        select,
+        input {
+
+            background: var(--input);
+
+            color: var(--text);
+
+            border:
+
+                1px solid var(--border);
+
+            border-radius: 10px;
+
+            padding: 8px 10px;
+
+            font-size: 14px;
+
+        }
+
+
+        button {
+
+            border: none;
+
+            background: var(--accent);
+
+            color: white;
+
+            padding: 10px 16px;
+
+            border-radius: 10px;
+
+            cursor: pointer;
+
+            transition: .3s;
+
+        }
+
+
+        button:hover {
+
+            transform:
+
+                translateY(-2px) scale(1.03);
+
+        }
+
+
+        .warning {
+
+            min-height: 22px;
+
+            color: var(--orange);
+
+            text-align: center;
+
+            font-size: 14px;
+
+        }
+
+
+        .card {
+
+            margin-top: 18px;
+
+            padding: 20px;
+
+            border-radius: 18px;
+
+            border:
+
+                1px solid var(--border);
+
+            background:
+
+                rgba(255, 255, 255, .05);
+
+            backdrop-filter:
+
+                blur(10px);
+
+            text-align: center;
+
+            transition: .3s;
+
+        }
+
+
+        .card:hover {
+
+            transform:
+
+                translateY(-4px);
+
+            box-shadow:
+
+                0 12px 30px rgba(0, 0, 0, .25);
+
+        }
+
+
+        .card-title {
+
+            color: var(--muted);
+
+            margin-bottom: 8px;
+
+        }
+
+
+        .card-value {
+
+            font-size: 36px;
+
+            font-weight: 700;
+
+        }
+
+
+        #actualCard {
+
+            color: var(--accent);
+
+        }
+
+
+        #adjustedCard {
+
+            color: var(--green);
+
+        }
+
+
+        .remaining {
+
+            color: var(--white);
+
+        }
+
+
+        .status {
+
+            margin-top: 12px;
+
+            font-weight: 600;
+
+        }
+
+
+        .completion {
+
+            margin-top: 12px;
+
+            color: var(--green);
+
+            font-weight: 600;
+
+        }
+
+
+        .complete {
+
+            box-shadow:
+
+                0 0 25px rgba(129, 199, 132, .8);
+
+        }
+
+
+        .footer {
+
+            margin-top: 25px;
+
+            padding: 15px;
+
+            border-radius: 18px;
+
+            border:
+
+                1px solid var(--border);
+
+            background:
+
+                rgba(255, 255, 255, .05);
+
+            text-align: center;
+
+            color: var(--muted);
+
+            font-size: 13px;
+
+            transition: .3s;
+
+        }
+
+
+        .footer:hover {
+
+            transform:
+
+                translateY(-3px);
+
+            color: var(--accent);
+
+            text-shadow:
+
+                0 0 15px rgba(74, 144, 226, .4);
+
+        }
+
+
+        @media(max-width:500px) {
+
+            .container {
+
+                width: 100%;
+
+            }
+
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <!-- Header -->
+
+        <div class="header">
+
+            <h1>
+
+                🕔 Work Time Pro
+
+            </h1>
+
+            <div class="theme-toggle" id="themeToggle">
+
+                🌙
+
+            </div>
+
+        </div>
+
+        <div class="leftpane">
+
+            <!-- Login -->
+
+            <div class="row">
+
+                <label>
+
+                    Login Time
+
+                </label>
+
+                <div class="time-input">
+
+                    <div id="login"></div>
+
+                    <button id="nowButton">
+
+                        Now
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Extra -->
+
+            <div class="row">
+
+                <label>
+
+                    Extra Time
+
+                </label>
+
+                <div id="extra"></div>
+
+            </div>
+
+
+            <!-- Minimum hours -->
+
+            <div class="row">
+
+                <label>
+
+                    Minimum Hours
+
+                </label>
+
+                <select id="minHours">
+
+                    <option value="6">
+
+                        6
+
+                    </option>
+
+                    <option value="7">
+
+                        7
+
+                    </option>
+
+                    <option value="8">
+
+                        8
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Reminder -->
+
+            <div class="row">
+
+                <label>
+
+                    Reminder
+
+                </label>
+
+                <select id="reminderTime">
+
+                    <option value="0">
+
+                        Off
+
+                    </option>
+
+                    <option value="5">
+
+                        5 min
+
+                    </option>
+
+                    <option value="10" selected>
+
+                        10 min
+
+                    </option>
+
+                    <option value="15">
+
+                        15 min
+
+                    </option>
+
+                    <option value="30">
+
+                        30 min
+
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- Sound -->
+
+            <div class="row">
+
+                <label>
+
+                    Sound
+
+                </label>
+
+                <div>
+
+                    <input type="checkbox" id="soundEnabled" checked>
+
+                    <button id="testNotification">
+
+                        Test
+
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- Warning -->
+
+            <div class="warning" id="warning">
+
+            </div>
+
+
+            <div class="row">
+
+                <button id="resetButton">
+
+                    Reset
+
+                </button>
+
+            </div>
+
+        </div>
+        <div class="rightpane">
+            <!-- Actual Logout -->
+
+            <div class="card">
+
+                <div class="card-title">
+
+                    🕔 Actual Logout
+
+                </div>
+
+                <div class="card-value" id="actualCard">
+
+                    --:--
+
+                </div>
+
+            </div>
+
+
+            <!-- Adjusted Logout -->
+
+            <div class="card">
+
+                <div class="card-title">
+
+                    ✅ Adjusted Logout
+
+                </div>
+
+                <div class="card-value" id="adjustedCard">
+
+                    --:--
+
+                </div>
+
+            </div>
+
+
+            <!-- Remaining -->
+
+            <div class="card" id="remainingCard">
+
+                <div class="card-title">
+
+                    ⏳ Time Remaining
+
+                </div>
+
+                <div class="card-value remaining" id="remaining">
+
+                    --:--
+
+                </div>
+
+                <div class="status" id="statusIndicator">
+
+                    🟢 Plenty of time
+
+                </div>
+
+                <div class="completion" id="completionMessage">
+
+                </div>
+
+            </div>
+
+        </div>
+        <!-- Footer -->
+
+        <div class="footer">
+
+            ✨ Built with ❤️
+
+            <br><br>
+
+            © Created by Siddharth Bansode
+
+        </div>
+
+    </div>
+
+    <script>
+
+        /* ---------- Create HH:MM Dropdowns ---------- */
+
+        function createDropdown(id) {
+
+            const container =
+                document.getElementById(id);
+
+            const h =
+                document.createElement("select");
+
+            const m =
+                document.createElement("select");
+
+
+            for (let i = 0; i < 24; i++) {
+
+                let value =
+                    String(i).padStart(2, "0");
+
+                h.add(
+                    new Option(
+                        value,
+                        value
+                    )
+                );
+            }
+
+
+            for (let i = 0; i < 60; i++) {
+
+                let value =
+                    String(i).padStart(2, "0");
+
+                m.add(
+                    new Option(
+                        value,
+                        value
+                    )
+                );
+            }
+
+
+            container.append(
+                h,
+                " : ",
+                m
+            );
+
+
+            [h, m].forEach(
+
+                x => x.addEventListener(
+                    "change",
+                    calculate
+                )
+
+            );
+
+            return { h, m };
+
+        }
+
+
+        const login =
+            createDropdown("login");
+
+
+        const extra =
+            createDropdown("extra");
+
+
+        /* ---------- Theme Toggle ---------- */
+
+        const themeToggle =
+            document.getElementById(
+                "themeToggle"
+            );
+
+
+        themeToggle.addEventListener(
+            "click",
+            toggleTheme
+        );
+
+
+        function toggleTheme() {
+
+            document.body.classList.toggle(
+                "light"
+            );
+
+            themeToggle.innerText =
+                document.body.classList.contains(
+                    "light"
+                )
+                    ?
+                    "☀️"
+                    :
+                    "🌙";
+
+        }
+
+
+        /* ---------- Now Button ---------- */
+
+        document
+            .getElementById(
+                "nowButton"
+            )
+            .addEventListener(
+                "click",
+                setNow
+            );
+
+
+        function setNow() {
+
+            let now =
+                new Date();
+
+            login.h.value =
+                String(
+                    now.getHours()
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            login.m.value =
+                String(
+                    now.getMinutes()
+                ).padStart(
+                    2,
+                    "0"
+                );
+
+
+            calculate();
+
+        }
+
+
+        /* ---------- HH:MM Helper ---------- */
+
+        function getTime(obj) {
+
+            return `${obj.h.value}:${obj.m.value}:00`;
+
+        }
+
+
+        /* ---------- Countdown ---------- */
+
+        let timer;
+
+        let reminderSent = false;
+
+        let finalNotificationSent = false;
+
+
+        function updateRemaining(target) {
+
+            clearInterval(
+                timer
+            );
+
+
+            timer = setInterval(() => {
+
+                let diff =
+                    target
+                    -
+                    new Date();
+
+
+                if (diff <= 0) {
+
+                    document
+                        .getElementById(
+                            "remaining"
+                        )
+                        .innerText =
+                        "00:00";
+
+
+                    document
+                        .getElementById(
+                            "statusIndicator"
+                        )
+                        .innerText =
+                        "🔴 Logout time reached";
+
+
+                    document
+                        .getElementById(
+                            "completionMessage"
+                        )
+                        .innerText =
+                        "🎉 Workday Complete! Have a nice evening.";
+
+
+                    document
+                        .getElementById(
+                            "remainingCard"
+                        )
+                        .classList
+                        .add(
+                            "complete"
+                        );
+
+
+                    if (
+                        !finalNotificationSent
+                    ) {
+
+                        playCompletionSound();
+
+                        sendNotification(
+
+                            "🚨 Logout Time Reached",
+
+                            "🎉 You may leave now. Have a nice evening!"
+
+                        );
+
+                        finalNotificationSent = true;
+
+                    }
+
+                    return;
+
+                }
+
+
+                let hours =
+                    String(
+
+                        Math.floor(
+                            diff / 3600000
+                        )
+
+                    ).padStart(
+                        2,
+                        "0"
+                    );
+
+
+                diff %= 3600000;
+
+
+                let minutes =
+                    String(
+
+                        Math.floor(
+                            diff / 60000
+                        )
+
+                    ).padStart(
+                        2,
+                        "0"
+                    );
+
+
+                document
+                    .getElementById(
+                        "remaining"
+                    )
+                    .innerText =
+                    `${hours}:${minutes}`;
+
+
+                let totalMinutes =
+
+                    Math.floor(
+
+                        (
+                            target
+                            -
+                            new Date()
+                        )
+
+                        / 60000
+
+                    );
+
+                let reminderMinutes =
+
+                    parseInt(
+
+                        document
+                            .getElementById(
+                                "reminderTime"
+                            )
+                            .value
+
+                    );
+
+
+                if (
+
+                    reminderMinutes > 0
+
+                    &&
+
+                    totalMinutes <= reminderMinutes
+
+                    &&
+
+                    !reminderSent
+
+                ) {
+
+                    sendNotification(
+
+                        "🔔 Work Time Reminder",
+
+                        `Only ${reminderMinutes} minutes remaining until logout.`
+
+                    );
+
+                    reminderSent = true;
+
+                }
+
+
+                let status =
+
+                    "🟢 Plenty of time";
+
+
+                if (
+                    totalMinutes <= 60
+                ) {
+
+                    status =
+                        "🟢 Less than 1 hour remaining";
+
+                }
+
+                if (
+                    totalMinutes <= 45
+                ) {
+
+                    status =
+                        "🟢 Less than 45 min remaining";
+
+                }
+
+                if (
+                    totalMinutes <= 30
+                ) {
+
+                    status =
+                        "🟢 Less than 30 min remaining";
+
+                }
+
+                if (
+                    totalMinutes <= 15
+                ) {
+
+                    status =
+                        "🟡 Less than 15 min remaining";
+
+                }
+
+                if (
+                    totalMinutes <= 10
+                ) {
+
+                    status =
+                        "🟠 Less than 10 min remaining";
+
+                }
+                if (
+                    totalMinutes <= 5
+                ) {
+
+                    status =
+                        "🔴 Less than 5 min remaining";
+
+                }
+
+                if (
+                    totalMinutes <= 0
+                ) {
+
+                    status =
+                        "🔴 Last 1 min remaining";
+
+                }
+
+
+                document
+                    .getElementById(
+                        "statusIndicator"
+                    )
+                    .innerText =
+                    status;
+
+
+            }, 1000);
+
+        }
+
+
+        /* ---------- Sound ---------- */
+
+        let audioCtx = null;
+
+        function playSound(freq = 880) {
+
+            if (
+                !document
+                    .getElementById(
+                        "soundEnabled"
+                    )
+                    .checked
+            ) {
+                return;
+            }
+
+            if (!audioCtx) {
+
+                audioCtx =
+                    new (
+                        window.AudioContext
+                        ||
+                        window.webkitAudioContext
+                    )();
+
+            }
+
+            if (audioCtx.state === "suspended") {
+
+                audioCtx.resume();
+
+            }
+
+            const osc =
+                audioCtx.createOscillator();
+
+            const gain =
+                audioCtx.createGain();
+
+            osc.type = "sine";
+
+            osc.frequency.value = freq;
+
+            gain.gain.value = .15;
+
+            osc.connect(gain);
+
+            gain.connect(
+                audioCtx.destination
+            );
+
+            osc.start();
+
+            osc.stop(
+                audioCtx.currentTime + .3
+            );
+
+        }
+
+        /* ---------- Completion Sound ---------- */
+
+        function playCompletionSound() {
+
+            playSound(523);
+
+            setTimeout(
+                () => playSound(659),
+                250
+            );
+
+            setTimeout(
+                () => playSound(784),
+                500
+            );
+
+        }
+
+
+        /* ---------- Notifications ---------- */
+
+        function sendNotification(
+            title,
+            body
+        ) {
+
+            if (
+                !(
+                    "Notification"
+                    in
+                    window
+                )
+            ) {
+                return;
+            }
+
+            if (
+                Notification.permission
+                ===
+                "granted"
+            ) {
+
+                new Notification(
+                    title,
+                    {
+                        body: body
+                    }
+                );
+
+                playSound();
+
+            }
+
+            else if (
+
+                Notification.permission
+                !==
+                "denied"
+
+            ) {
+
+                Notification.requestPermission();
+
+            }
+
+        }
+
+        /* ---------- Test Notification ---------- */
+
+        document
+            .getElementById(
+                "testNotification"
+            )
+            .addEventListener(
+
+                "click",
+
+                () => {
+
+                    playSound();
+
+                    sendNotification(
+
+                        "🔔 Test Notification",
+
+                        "Notifications are working."
+
+                    );
+
+                }
+
+            );
+
+        /* ---------- Reset Button ---------- */
+        document
+            .getElementById(
+                "resetButton"
+            )
+            .addEventListener(
+                "click",
+                resetFields
+            );
+
+        /* ---------- Save Settings to Local Storage ---------- */
+
+        function saveSettings() {
+
+            localStorage.setItem(
+                "theme",
+                document.body.classList.contains(
+                    "light"
+                )
+            );
+
+            localStorage.setItem(
+                "loginHour",
+                login.h.value
+            );
+
+            localStorage.setItem(
+                "loginMinute",
+                login.m.value
+            );
+
+            localStorage.setItem(
+                "extraHour",
+                extra.h.value
+            );
+
+            localStorage.setItem(
+                "extraMinute",
+                extra.m.value
+            );
+
+            localStorage.setItem(
+                "minHours",
+                document
+                    .getElementById(
+                        "minHours"
+                    )
+                    .value
+            );
+
+            localStorage.setItem(
+                "reminderTime",
+                document
+                    .getElementById(
+                        "reminderTime"
+                    )
+                    .value
+            );
+
+            localStorage.setItem(
+                "soundEnabled",
+                document
+                    .getElementById(
+                        "soundEnabled"
+                    )
+                    .checked
+            );
+
+        }
+
+        /* ---------- Load Settings from Local Storage ---------- */
+
+        function loadSettings() {
+
+            if (
+                localStorage.getItem(
+                    "theme"
+                )
+                ===
+                "true"
+            ) {
+
+                document.body.classList.add(
+                    "light"
+                );
+
+                themeToggle.innerText = "☀️";
+
+            }
+
+            login.h.value =
+                localStorage.getItem(
+                    "loginHour"
+                )
+                || "09";
+
+            login.m.value =
+                localStorage.getItem(
+                    "loginMinute"
+                )
+                || "00";
+
+            extra.h.value =
+                localStorage.getItem(
+                    "extraHour"
+                )
+                || "00";
+
+            extra.m.value =
+                localStorage.getItem(
+                    "extraMinute"
+                )
+                || "00";
+
+            document
+                .getElementById(
+                    "minHours"
+                )
+                .value =
+
+                localStorage.getItem(
+                    "minHours"
+                )
+                || "6";
+
+            document
+                .getElementById(
+                    "reminderTime"
+                )
+                .value =
+
+                localStorage.getItem(
+                    "reminderTime"
+                )
+                || "10";
+
+            document
+                .getElementById(
+                    "soundEnabled"
+                )
+                .checked =
+
+                localStorage.getItem(
+                    "soundEnabled"
+                )
+                !==
+                "false";
+
+        }
+
+        /* ---------- Reset to Defaults ---------- */
+        function resetFields() {
+
+            // Login time → 09:00
+            login.h.value = "09";
+            login.m.value = "00";
+
+            // Extra time → 00:00
+            extra.h.value = "00";
+            extra.m.value = "00";
+
+            // Minimum hours → 6
+            document
+                .getElementById(
+                    "minHours"
+                )
+                .value = "6";
+
+            // Recalculate
+            calculate();
+
+            // Save defaults
+            saveSettings();
+
+        }
+
+        /* ---------- Main Calculation ---------- */
+
+        function calculate() {
+
+            reminderSent = false;
+
+            finalNotificationSent = false;
+
+
+            document
+                .getElementById(
+                    "completionMessage"
+                )
+                .innerText =
+                "";
+
+
+            document
+                .getElementById(
+                    "remainingCard"
+                )
+                .classList
+                .remove(
+                    "complete"
+                );
+
+            const today =
+
+                new Date()
+                    .toISOString()
+                    .split(
+                        "T"
+                    )[0];
+
+
+            const loginTime =
+
+                new Date(
+
+                    `${today}T${getTime(login)}`
+
+                );
+
+
+            const extraMinutes =
+
+                parseInt(
+                    extra.h.value
+                ) * 60
+
+                +
+
+                parseInt(
+                    extra.m.value
+                );
+
+
+            const minHours =
+
+                parseInt(
+
+                    document
+                        .getElementById(
+                            "minHours"
+                        )
+                        .value
+
+                );
+
+
+            /* Actual Logout */
+
+            let actual =
+
+                new Date(
+
+                    loginTime.getTime()
+
+                    +
+
+                    9 * 3600000
+
+                );
+
+
+            /* Adjusted Logout */
+
+            let adjusted =
+
+                new Date(
+
+                    actual.getTime()
+
+                    -
+
+                    extraMinutes * 60000
+
+                );
+
+
+            /* Minimum Working Hours */
+
+            let minimumLogout =
+
+                new Date(
+
+                    loginTime.getTime()
+
+                    +
+
+                    minHours * 3600000
+
+                );
+
+
+            let warning = "";
+
+
+            if (
+                adjusted
+                <
+                minimumLogout
+            ) {
+
+                adjusted =
+                    minimumLogout;
+
+
+                warning =
+
+                    `⚠ Minimum ${minHours}h applied`;
+
+            }
+
+
+            document
+                .getElementById(
+                    "warning"
+                )
+                .innerText =
+                warning;
+
+
+            document
+                .getElementById(
+                    "actualCard"
+                )
+                .innerText =
+
+                actual
+                    .toTimeString()
+                    .slice(
+                        0,
+                        5
+                    );
+
+
+            document
+                .getElementById(
+                    "adjustedCard"
+                )
+                .innerText =
+
+                adjusted
+                    .toTimeString()
+                    .slice(
+                        0,
+                        5
+                    );
+
+
+            updateRemaining(
+                adjusted
+            );
+
+        }
+
+
+
+        [
+            login.h,
+            login.m,
+
+            extra.h,
+            extra.m,
+
+            document.getElementById(
+                "minHours"
+            ),
+
+            document.getElementById(
+                "reminderTime"
+            ),
+
+            document.getElementById(
+                "soundEnabled"
+            )
+
+        ]
+
+            .forEach(
+
+                x =>
+
+                    x.addEventListener(
+
+                        "change",
+
+                        () => {
+
+                            saveSettings();
+
+                            calculate();
+
+                        }
+
+                    )
+
+            );
+
+
+
+
+        /* ---------- Initial Values ---------- */
+
+        loadSettings();
+
+        calculate();
+
+    </script>
+
+</body>
+
+</html>
