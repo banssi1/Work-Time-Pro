@@ -18,6 +18,10 @@
             <text y='.9em' font-size='90'>⌛</text>
         </svg>">
 
+    <link rel="manifest" href="./manifest.webmanifest">
+
+    <meta name="theme-color" content="#121212">
+
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
@@ -682,6 +686,25 @@
                     </button>
 
                 </div>
+
+            </div>
+
+
+            <!-- Install as desktop app -->
+
+            <div class="row" id="installRow" style="display:none">
+
+                <label>
+
+                    Desktop App
+
+                </label>
+
+                <button id="installButton">
+
+                    Install
+
+                </button>
 
             </div>
 
@@ -1436,13 +1459,62 @@
             body
         ) {
 
+            const options = {
+
+                body: body,
+
+                icon: "./icon.svg",
+
+                badge: "./icon.svg",
+
+                tag: "work-time-pro",
+
+                renotify: true,
+
+                requireInteraction: true
+
+            };
+
+
+            /* Service-worker notifications are handed to the Windows Action Center. */
+
+            if (swRegistration) {
+
+                swRegistration
+                    .showNotification(
+                        title,
+                        options
+                    )
+                    .catch(
+                        () => fallbackNotification(
+                            title,
+                            options
+                        )
+                    );
+
+                return;
+
+            }
+
+
+            fallbackNotification(
+                title,
+                options
+            );
+
+        }
+
+
+        function fallbackNotification(
+            title,
+            options
+        ) {
+
             try {
 
                 new Notification(
                     title,
-                    {
-                        body: body
-                    }
+                    options
                 );
 
             }
@@ -1451,12 +1523,117 @@
 
                 showToast(
                     title,
-                    body
+                    options.body
                 );
 
             }
 
         }
+
+
+        /* ---------- Service Worker (enables OS-level notifications + install) ---------- */
+
+        let swRegistration = null;
+
+        if (
+            "serviceWorker" in navigator
+            &&
+            window.isSecureContext
+        ) {
+
+            navigator.serviceWorker
+                .register("./sw.js")
+                .then(
+                    registration => {
+
+                        swRegistration = registration;
+
+                        return navigator.serviceWorker.ready;
+
+                    }
+                )
+                .then(
+                    registration => {
+
+                        swRegistration = registration;
+
+                    }
+                )
+                .catch(
+                    () => {
+                        swRegistration = null;
+                    }
+                );
+
+        }
+
+
+        /* ---------- Install Prompt ---------- */
+
+        let deferredInstallPrompt = null;
+
+        window.addEventListener(
+            "beforeinstallprompt",
+            event => {
+
+                event.preventDefault();
+
+                deferredInstallPrompt = event;
+
+                document
+                    .getElementById(
+                        "installRow"
+                    )
+                    .style
+                    .display = "flex";
+
+            }
+        );
+
+
+        document
+            .getElementById(
+                "installButton"
+            )
+            .addEventListener(
+                "click",
+                () => {
+
+                    if (!deferredInstallPrompt) {
+                        return;
+                    }
+
+                    deferredInstallPrompt.prompt();
+
+                    deferredInstallPrompt = null;
+
+                    document
+                        .getElementById(
+                            "installRow"
+                        )
+                        .style
+                        .display = "none";
+
+                }
+            );
+
+
+        window.addEventListener(
+            "appinstalled",
+            () => {
+
+                deferredInstallPrompt = null;
+
+                document
+                    .getElementById(
+                        "installRow"
+                    )
+                    .style
+                    .display = "none";
+
+            }
+        );
+
 
         /* ---------- Test Notification ---------- */
 
