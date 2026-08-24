@@ -405,11 +405,106 @@
         }
 
 
+        /* ---------- In-page toast (fallback when desktop notifications are unavailable) ---------- */
+
+        .toast-host {
+
+            position: fixed;
+
+            top: 20px;
+
+            right: 20px;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 10px;
+
+            z-index: 9999;
+
+        }
+
+
+        .toast {
+
+            min-width: 260px;
+
+            max-width: 320px;
+
+            padding: 14px 16px;
+
+            border-radius: 14px;
+
+            border:
+
+                1px solid var(--border);
+
+            background: var(--card);
+
+            color: var(--text);
+
+            box-shadow:
+
+                0 10px 30px rgba(0, 0, 0, .35);
+
+            font-size: 14px;
+
+            opacity: 0;
+
+            transform: translateX(20px);
+
+            transition: .3s;
+
+        }
+
+
+        .toast.show {
+
+            opacity: 1;
+
+            transform: translateX(0);
+
+        }
+
+
+        .toast-title {
+
+            font-weight: 700;
+
+            margin-bottom: 4px;
+
+        }
+
+
+        .toast-body {
+
+            color: var(--muted);
+
+        }
+
+
         @media(max-width:500px) {
 
             .container {
 
                 width: 100%;
+
+            }
+
+            .toast-host {
+
+                left: 12px;
+
+                right: 12px;
+
+                top: 12px;
+
+            }
+
+            .toast {
+
+                max-width: none;
 
             }
 
@@ -419,6 +514,8 @@
 </head>
 
 <body>
+
+    <div class="toast-host" id="toastHost"></div>
 
     <div class="container">
 
@@ -834,15 +931,6 @@
         }
 
 
-        /* ---------- HH:MM Helper ---------- */
-
-        function getTime(obj) {
-
-            return `${obj.h.value}:${obj.m.value}:00`;
-
-        }
-
-
         /* ---------- Countdown ---------- */
 
         let timer;
@@ -1176,7 +1264,82 @@
         }
 
 
+        /* ---------- In-page Toast ---------- */
+
+        function showToast(
+            title,
+            body
+        ) {
+
+            const host =
+                document.getElementById(
+                    "toastHost"
+                );
+
+            const toast =
+                document.createElement(
+                    "div"
+                );
+
+            toast.className = "toast";
+
+            const t =
+                document.createElement(
+                    "div"
+                );
+
+            t.className = "toast-title";
+
+            t.textContent = title;
+
+            const b =
+                document.createElement(
+                    "div"
+                );
+
+            b.className = "toast-body";
+
+            b.textContent = body;
+
+            toast.append(t, b);
+
+            host.appendChild(toast);
+
+
+            requestAnimationFrame(
+                () => toast.classList.add("show")
+            );
+
+
+            setTimeout(
+                () => {
+
+                    toast.classList.remove("show");
+
+                    setTimeout(
+                        () => toast.remove(),
+                        300
+                    );
+
+                },
+                8000
+            );
+
+        }
+
+
         /* ---------- Notifications ---------- */
+
+        /* Desktop notifications need a secure origin, so file:// falls back to toasts. */
+
+        const desktopNotificationsSupported =
+
+            "Notification" in window
+
+            &&
+
+            window.isSecureContext;
+
 
         function sendNotification(
             title,
@@ -1184,20 +1347,96 @@
         ) {
 
             if (
-                !(
-                    "Notification"
-                    in
-                    window
-                )
+                !desktopNotificationsSupported
             ) {
+
+                showToast(
+                    title,
+                    body
+                );
+
                 return;
+
             }
+
 
             if (
                 Notification.permission
                 ===
                 "granted"
             ) {
+
+                showDesktopNotification(
+                    title,
+                    body
+                );
+
+            }
+
+            else if (
+
+                Notification.permission
+                ===
+                "denied"
+
+            ) {
+
+                showToast(
+                    title,
+                    body
+                );
+
+            }
+
+            else {
+
+                Notification
+                    .requestPermission()
+                    .then(
+                        permission => {
+
+                            if (
+                                permission
+                                ===
+                                "granted"
+                            ) {
+
+                                showDesktopNotification(
+                                    title,
+                                    body
+                                );
+
+                            }
+
+                            else {
+
+                                showToast(
+                                    title,
+                                    body
+                                );
+
+                            }
+
+                        }
+                    )
+                    .catch(
+                        () => showToast(
+                            title,
+                            body
+                        )
+                    );
+
+            }
+
+        }
+
+
+        function showDesktopNotification(
+            title,
+            body
+        ) {
+
+            try {
 
                 new Notification(
                     title,
@@ -1206,19 +1445,14 @@
                     }
                 );
 
-                playSound();
-
             }
 
-            else if (
+            catch (e) {
 
-                Notification.permission
-                !==
-                "denied"
-
-            ) {
-
-                Notification.requestPermission();
+                showToast(
+                    title,
+                    body
+                );
 
             }
 
@@ -1242,7 +1476,11 @@
 
                         "🔔 Test Notification",
 
-                        "Notifications are working."
+                        desktopNotificationsSupported
+                            ?
+                            "Notifications are working."
+                            :
+                            "Running locally – showing in-page alerts instead."
 
                     );
 
@@ -1260,38 +1498,88 @@
                 resetFields
             );
 
-        /* ---------- Save Settings to Local Storage ---------- */
+        /* ---------- Storage (localStorage can be blocked on file:// origins) ---------- */
+
+        const memoryStore = {};
+
+        function storeSet(key, value) {
+
+            try {
+
+                localStorage.setItem(
+                    key,
+                    value
+                );
+
+            }
+
+            catch (e) {
+
+                memoryStore[key] = String(value);
+
+            }
+
+        }
+
+
+        function storeGet(key) {
+
+            try {
+
+                const value =
+                    localStorage.getItem(key);
+
+                if (value !== null) {
+
+                    return value;
+
+                }
+
+            }
+
+            catch (e) { /* fall through to memory */ }
+
+            return key in memoryStore
+                ?
+                memoryStore[key]
+                :
+                null;
+
+        }
+
+
+        /* ---------- Save Settings ---------- */
 
         function saveSettings() {
 
-            localStorage.setItem(
+            storeSet(
                 "theme",
                 document.body.classList.contains(
                     "light"
                 )
             );
 
-            localStorage.setItem(
+            storeSet(
                 "loginHour",
                 login.h.value
             );
 
-            localStorage.setItem(
+            storeSet(
                 "loginMinute",
                 login.m.value
             );
 
-            localStorage.setItem(
+            storeSet(
                 "extraHour",
                 extra.h.value
             );
 
-            localStorage.setItem(
+            storeSet(
                 "extraMinute",
                 extra.m.value
             );
 
-            localStorage.setItem(
+            storeSet(
                 "minHours",
                 document
                     .getElementById(
@@ -1300,7 +1588,7 @@
                     .value
             );
 
-            localStorage.setItem(
+            storeSet(
                 "reminderTime",
                 document
                     .getElementById(
@@ -1309,7 +1597,7 @@
                     .value
             );
 
-            localStorage.setItem(
+            storeSet(
                 "soundEnabled",
                 document
                     .getElementById(
@@ -1320,12 +1608,12 @@
 
         }
 
-        /* ---------- Load Settings from Local Storage ---------- */
+        /* ---------- Load Settings ---------- */
 
         function loadSettings() {
 
             if (
-                localStorage.getItem(
+                storeGet(
                     "theme"
                 )
                 ===
@@ -1341,25 +1629,25 @@
             }
 
             login.h.value =
-                localStorage.getItem(
+                storeGet(
                     "loginHour"
                 )
                 || "09";
 
             login.m.value =
-                localStorage.getItem(
+                storeGet(
                     "loginMinute"
                 )
                 || "00";
 
             extra.h.value =
-                localStorage.getItem(
+                storeGet(
                     "extraHour"
                 )
                 || "00";
 
             extra.m.value =
-                localStorage.getItem(
+                storeGet(
                     "extraMinute"
                 )
                 || "00";
@@ -1370,7 +1658,7 @@
                 )
                 .value =
 
-                localStorage.getItem(
+                storeGet(
                     "minHours"
                 )
                 || "6";
@@ -1381,7 +1669,7 @@
                 )
                 .value =
 
-                localStorage.getItem(
+                storeGet(
                     "reminderTime"
                 )
                 || "10";
@@ -1392,7 +1680,7 @@
                 )
                 .checked =
 
-                localStorage.getItem(
+                storeGet(
                     "soundEnabled"
                 )
                 !==
@@ -1452,20 +1740,24 @@
                     "complete"
                 );
 
-            const today =
-
-                new Date()
-                    .toISOString()
-                    .split(
-                        "T"
-                    )[0];
+            const now = new Date();
 
 
             const loginTime =
 
                 new Date(
 
-                    `${today}T${getTime(login)}`
+                    now.getFullYear(),
+
+                    now.getMonth(),
+
+                    now.getDate(),
+
+                    parseInt(login.h.value),
+
+                    parseInt(login.m.value),
+
+                    0
 
                 );
 
