@@ -193,6 +193,21 @@
 
         }
 
+        .extra-row {
+
+            flex-wrap: wrap;
+            gap: 8px;
+
+        }
+
+        .extra-help {
+
+            flex-basis: 100%;
+            color: var(--muted);
+            font-size: 12px;
+
+        }
+
 
         select,
         input {
@@ -566,15 +581,28 @@
 
             <!-- Extra -->
 
-            <div class="row">
+            <div class="row extra-row">
 
                 <label>
 
-                    Extra Time
+                    Time Difference
 
                 </label>
 
-                <div id="extra"></div>
+                <div class="time-input">
+
+                    <select id="extraSign" aria-label="Time balance">
+                        <option value="1">+ Extra</option>
+                        <option value="-1">− Short</option>
+                    </select>
+
+                    <div id="extra"></div>
+
+                </div>
+
+                <div class="extra-help">
+                    + Extra moves logout earlier; - Short moves it later.
+                </div>
 
             </div>
 
@@ -857,6 +885,12 @@
 
         const extra =
             createDropdown("extra");
+
+        extra.h.setAttribute("aria-label", "Time balance hours");
+        extra.m.setAttribute("aria-label", "Time balance minutes");
+
+        const extraSign =
+            document.getElementById("extraSign");
 
 
         /* ---------- Theme Toggle ---------- */
@@ -1580,6 +1614,11 @@
             );
 
             storeSet(
+                "extraSign",
+                extraSign.value
+            );
+
+            storeSet(
                 "minHours",
                 document
                     .getElementById(
@@ -1652,6 +1691,11 @@
                 )
                 || "00";
 
+            extraSign.value =
+                storeGet("extraSign") === "-1"
+                    ? "-1"
+                    : "1";
+
             document
                 .getElementById(
                     "minHours"
@@ -1695,9 +1739,10 @@
             login.h.value = "09";
             login.m.value = "00";
 
-            // Extra time → 00:00
+            // Time difference → 00:00
             extra.h.value = "00";
             extra.m.value = "00";
+            extraSign.value = "1";
 
             // Minimum hours → 6
             document
@@ -1764,14 +1809,10 @@
 
             const extraMinutes =
 
-                parseInt(
-                    extra.h.value
-                ) * 60
-
-                +
-
-                parseInt(
-                    extra.m.value
+                parseInt(extraSign.value) * (
+                    parseInt(extra.h.value) * 60
+                    +
+                    parseInt(extra.m.value)
                 );
 
 
@@ -1903,6 +1944,7 @@
 
             extra.h,
             extra.m,
+            extraSign,
 
             document.getElementById(
                 "minHours"
