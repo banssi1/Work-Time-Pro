@@ -37,9 +37,14 @@ completion message and sends an alert.
 - Set **Reminder** to Off, 5, 10, 15, or 30 minutes. The reminder uses
   remaining time rounded down to whole minutes; Off disables the advance
   reminder, not the completion alert.
+- After a reminder, choose **Snooze reminder** for 5 or 10 minutes and click
+  **Snooze** to receive another alert. Snoozing is available again when that
+  alert arrives.
 - Enable **Sound** for the completion sound. **Test** plays a test sound
-  when sound is enabled and sends a test notification.
-- Desktop notifications depend on browser support, a secure context, and
+  when sound is enabled and sends a test notification. Desktop alerts are
+  silent so they do not add a second system notification sound.
+- Choose **Enable notifications** to request desktop notification permission.
+  Desktop notifications depend on browser support, a secure context, and
   permission. If unavailable, denied, or unsuccessful, alerts appear as
   in-page messages instead. Browsers may also restrict audio playback
   until you interact with the page.
@@ -49,17 +54,17 @@ completion message and sends an alert.
 ## Settings and reset
 
 The app defaults to a 09:00 login, +00:00 time difference, six minimum
-hours, a 10-minute reminder, sound enabled, and the dark theme.
+hours, a 10-minute reminder, a 5-minute snooze, sound enabled, and the dark
+theme.
 
 Changes to the time dropdowns, time-difference sign, minimum hours,
-reminder, and sound are saved in browser local storage. Changing the theme
-or clicking **Now** does not immediately save that choice; a subsequent
-change to one of the saved controls saves the current values. **Reset**
-also saves the current theme, but replaces the login time. If local storage
-is unavailable, settings are kept in memory for the current page session
-only.
+reminder, snooze delay, sound, theme, and **Now** login time are saved in
+browser local storage. Notification permission is managed by the browser.
+If local storage is unavailable, settings are kept in memory for the current
+page session only.
 
 **Reset** restores login time to 09:00, time difference to +00:00, and
-minimum hours to 6. It leaves the reminder, sound, and theme unchanged.
+minimum hours to 6. It leaves the reminder, snooze delay, sound, and theme
+unchanged.
 Use the moon/sun button in the header to switch between dark and light
 themes.

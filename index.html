@@ -208,6 +208,42 @@
 
         }
 
+        .settings-help {
+
+            color: var(--muted);
+            font-size: 12px;
+
+        }
+
+        .notification-row label {
+
+            display: block;
+            margin-bottom: 8px;
+
+        }
+
+        .notification-controls {
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+
+        }
+
+        .snooze-row {
+
+            flex-wrap: wrap;
+            gap: 8px;
+
+        }
+
+        .snooze-row .settings-help {
+
+            flex-basis: 100%;
+
+        }
+
 
         select,
         input {
@@ -253,6 +289,14 @@
             transform:
 
                 translateY(-2px) scale(1.03);
+
+        }
+
+        button:disabled {
+
+            cursor: not-allowed;
+            opacity: .6;
+            transform: none;
 
         }
 
@@ -688,6 +732,35 @@
 
             </div>
 
+            <div class="row snooze-row">
+
+                <label for="snoozeMinutes">
+
+                    Snooze reminder
+
+                </label>
+
+                <div class="time-input">
+
+                    <select id="snoozeMinutes" aria-label="Snooze duration">
+                        <option value="5">5 min</option>
+                        <option value="10">10 min</option>
+                    </select>
+
+                    <button id="snoozeButton" type="button" disabled>
+
+                        Snooze
+
+                    </button>
+
+                </div>
+
+                <div class="settings-help" id="snoozeStatus" aria-live="polite">
+                    Available after a reminder.
+                </div>
+
+            </div>
+
 
             <!-- Sound -->
 
@@ -708,6 +781,26 @@
                         Test
 
                     </button>
+
+                </div>
+
+            </div>
+
+            <div class="row notification-row">
+
+                <label>
+
+                    Desktop Notifications
+
+                </label>
+
+                <div class="notification-controls">
+
+                    <button id="enableNotifications" type="button">
+                        Enable notifications
+                    </button>
+
+                    <span class="settings-help" id="notificationStatus" role="status" aria-live="polite"></span>
 
                 </div>
 
@@ -922,6 +1015,8 @@
                     :
                     "🌙";
 
+            saveSettings();
+
         }
 
 
@@ -962,6 +1057,8 @@
 
             calculate();
 
+            saveSettings();
+
         }
 
 
@@ -973,6 +1070,11 @@
 
         let finalNotificationSent = false;
 
+        let snoozeTimeout = null;
+        let logoutTarget = null;
+        const snoozeButton = document.getElementById("snoozeButton");
+        const snoozeStatus = document.getElementById("snoozeStatus");
+
 
         function updateRemaining(target) {
 
@@ -980,6 +1082,7 @@
                 timer
             );
 
+            logoutTarget = target;
 
             timer = setInterval(() => {
 
@@ -1028,6 +1131,11 @@
                     if (
                         !finalNotificationSent
                     ) {
+
+                        clearTimeout(snoozeTimeout);
+                        snoozeTimeout = null;
+                        snoozeButton.disabled = true;
+                        snoozeStatus.innerText = "Logout time reached.";
 
                         playCompletionSound();
 
@@ -1135,6 +1243,8 @@
                     );
 
                     reminderSent = true;
+                    snoozeButton.disabled = false;
+                    snoozeStatus.innerText = "Reminder sent. You can snooze it.";
 
                 }
 
@@ -1374,15 +1484,63 @@
 
             window.isSecureContext;
 
+        function updateNotificationStatus() {
+
+            const button = document.getElementById("enableNotifications");
+            const status = document.getElementById("notificationStatus");
+
+            if (!("Notification" in window)) {
+                status.innerText = "Desktop notifications are not supported in this browser.";
+                button.disabled = true;
+                return;
+            }
+
+            if (!window.isSecureContext) {
+                status.innerText = "Open this page over HTTPS to enable desktop notifications.";
+                button.disabled = true;
+                return;
+            }
+
+            if (Notification.permission === "granted") {
+                status.innerText = "Desktop notifications are enabled.";
+                button.innerText = "Notifications enabled";
+                button.disabled = true;
+            } else if (Notification.permission === "denied") {
+                status.innerText = "Blocked by the browser. Allow notifications in this site's settings.";
+                button.innerText = "Notifications blocked";
+                button.disabled = true;
+            } else {
+                status.innerText = "Allow desktop alerts by choosing Enable notifications.";
+                button.innerText = "Enable notifications";
+                button.disabled = false;
+            }
+
+        }
+
+
+        document
+            .getElementById("enableNotifications")
+            .addEventListener("click", async () => {
+                try {
+                    await Notification.requestPermission();
+                    updateNotificationStatus();
+                } catch (error) {
+                    document.getElementById("notificationStatus").innerText =
+                        "Could not request permission. Check this site's browser settings.";
+                }
+            });
+
+        updateNotificationStatus();
+
+        window.addEventListener("focus", updateNotificationStatus);
+
 
         function sendNotification(
             title,
             body
         ) {
 
-            if (
-                !desktopNotificationsSupported
-            ) {
+            if (!desktopNotificationsSupported || Notification.permission !== "granted") {
 
                 showToast(
                     title,
@@ -1394,73 +1552,10 @@
             }
 
 
-            if (
-                Notification.permission
-                ===
-                "granted"
-            ) {
-
-                showDesktopNotification(
-                    title,
-                    body
-                );
-
-            }
-
-            else if (
-
-                Notification.permission
-                ===
-                "denied"
-
-            ) {
-
-                showToast(
-                    title,
-                    body
-                );
-
-            }
-
-            else {
-
-                Notification
-                    .requestPermission()
-                    .then(
-                        permission => {
-
-                            if (
-                                permission
-                                ===
-                                "granted"
-                            ) {
-
-                                showDesktopNotification(
-                                    title,
-                                    body
-                                );
-
-                            }
-
-                            else {
-
-                                showToast(
-                                    title,
-                                    body
-                                );
-
-                            }
-
-                        }
-                    )
-                    .catch(
-                        () => showToast(
-                            title,
-                            body
-                        )
-                    );
-
-            }
+            showDesktopNotification(
+                title,
+                body
+            );
 
         }
 
@@ -1475,7 +1570,8 @@
                 new Notification(
                     title,
                     {
-                        body: body
+                        body: body,
+                        silent: true
                     }
                 );
 
@@ -1491,6 +1587,39 @@
             }
 
         }
+
+        document
+            .getElementById("snoozeButton")
+            .addEventListener("click", () => {
+                if (snoozeButton.disabled || !logoutTarget) {
+                    return;
+                }
+
+                const minutes = Number(
+                    document.getElementById("snoozeMinutes").value
+                );
+
+                snoozeButton.disabled = true;
+                snoozeStatus.innerText = `Reminder snoozed for ${minutes} minutes.`;
+                clearTimeout(snoozeTimeout);
+
+                snoozeTimeout = setTimeout(() => {
+                    snoozeTimeout = null;
+
+                    if (Date.now() >= logoutTarget) {
+                        snoozeStatus.innerText = "Logout time passed before the snoozed reminder.";
+                        return;
+                    }
+
+                    sendNotification(
+                        "🔔 Snoozed Work Time Reminder",
+                        "Your snoozed reminder is due. Logout time is approaching."
+                    );
+                    snoozeButton.disabled = false;
+                    snoozeStatus.innerText = "Snoozed reminder sent. You can snooze it again.";
+                }, minutes * 60 * 1000);
+            });
+
 
         /* ---------- Test Notification ---------- */
 
@@ -1511,10 +1640,11 @@
                         "🔔 Test Notification",
 
                         desktopNotificationsSupported
-                            ?
-                            "Notifications are working."
-                            :
-                            "Running locally – showing in-page alerts instead."
+                            && Notification.permission === "granted"
+                            ? "Desktop notifications are working."
+                            : desktopNotificationsSupported
+                                ? "In-page test alert. Enable desktop notifications for system alerts."
+                                : "Desktop notifications are unavailable here; showing an in-page alert."
 
                     );
 
@@ -1645,6 +1775,11 @@
                     .checked
             );
 
+            storeSet(
+                "snoozeMinutes",
+                document.getElementById("snoozeMinutes").value
+            );
+
         }
 
         /* ---------- Load Settings ---------- */
@@ -1730,6 +1865,9 @@
                 !==
                 "false";
 
+            document.getElementById("snoozeMinutes").value =
+                storeGet("snoozeMinutes") === "10" ? "10" : "5";
+
         }
 
         /* ---------- Reset to Defaults ---------- */
@@ -1766,6 +1904,10 @@
             reminderSent = false;
 
             finalNotificationSent = false;
+            clearTimeout(snoozeTimeout);
+            snoozeTimeout = null;
+            snoozeButton.disabled = true;
+            snoozeStatus.innerText = "Available after a reminder.";
 
 
             document
@@ -1956,6 +2098,10 @@
 
             document.getElementById(
                 "soundEnabled"
+            ),
+
+            document.getElementById(
+                "snoozeMinutes"
             )
 
         ]
@@ -1972,7 +2118,9 @@
 
                             saveSettings();
 
-                            calculate();
+                            if (x.id !== "snoozeMinutes") {
+                                calculate();
+                            }
 
                         }
 
