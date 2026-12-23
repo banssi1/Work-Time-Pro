@@ -215,22 +215,6 @@
 
         }
 
-        .notification-row label {
-
-            display: block;
-            margin-bottom: 8px;
-
-        }
-
-        .notification-controls {
-
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-wrap: wrap;
-
-        }
-
         .snooze-row {
 
             flex-wrap: wrap;
@@ -785,27 +769,6 @@
                 </div>
 
             </div>
-
-            <div class="row notification-row">
-
-                <label>
-
-                    Desktop Notifications
-
-                </label>
-
-                <div class="notification-controls">
-
-                    <button id="enableNotifications" type="button">
-                        Enable notifications
-                    </button>
-
-                    <span class="settings-help" id="notificationStatus" role="status" aria-live="polite"></span>
-
-                </div>
-
-            </div>
-
 
             <!-- Warning -->
 
@@ -1484,63 +1447,14 @@
 
             window.isSecureContext;
 
-        function updateNotificationStatus() {
-
-            const button = document.getElementById("enableNotifications");
-            const status = document.getElementById("notificationStatus");
-
-            if (!("Notification" in window)) {
-                status.innerText = "Desktop notifications are not supported in this browser.";
-                button.disabled = true;
-                return;
-            }
-
-            if (!window.isSecureContext) {
-                status.innerText = "Open this page over HTTPS to enable desktop notifications.";
-                button.disabled = true;
-                return;
-            }
-
-            if (Notification.permission === "granted") {
-                status.innerText = "Desktop notifications are enabled.";
-                button.innerText = "Notifications enabled";
-                button.disabled = true;
-            } else if (Notification.permission === "denied") {
-                status.innerText = "Blocked by the browser. Allow notifications in this site's settings.";
-                button.innerText = "Notifications blocked";
-                button.disabled = true;
-            } else {
-                status.innerText = "Allow desktop alerts by choosing Enable notifications.";
-                button.innerText = "Enable notifications";
-                button.disabled = false;
-            }
-
-        }
-
-
-        document
-            .getElementById("enableNotifications")
-            .addEventListener("click", async () => {
-                try {
-                    await Notification.requestPermission();
-                    updateNotificationStatus();
-                } catch (error) {
-                    document.getElementById("notificationStatus").innerText =
-                        "Could not request permission. Check this site's browser settings.";
-                }
-            });
-
-        updateNotificationStatus();
-
-        window.addEventListener("focus", updateNotificationStatus);
-
-
         function sendNotification(
             title,
             body
         ) {
 
-            if (!desktopNotificationsSupported || Notification.permission !== "granted") {
+            if (
+                !desktopNotificationsSupported
+            ) {
 
                 showToast(
                     title,
@@ -1551,11 +1465,71 @@
 
             }
 
+            if (
+                Notification.permission
+                ===
+                "granted"
+            ) {
 
-            showDesktopNotification(
-                title,
-                body
-            );
+                showDesktopNotification(
+                    title,
+                    body
+                );
+
+            }
+
+            else if (
+                Notification.permission
+                ===
+                "denied"
+            ) {
+
+                showToast(
+                    title,
+                    body
+                );
+
+            }
+
+            else {
+
+                Notification
+                    .requestPermission()
+                    .then(
+                        permission => {
+
+                            if (
+                                permission
+                                ===
+                                "granted"
+                            ) {
+
+                                showDesktopNotification(
+                                    title,
+                                    body
+                                );
+
+                            }
+
+                            else {
+
+                                showToast(
+                                    title,
+                                    body
+                                );
+
+                            }
+
+                        }
+                    )
+                    .catch(
+                        () => showToast(
+                            title,
+                            body
+                        )
+                    );
+
+            }
 
         }
 
@@ -1640,11 +1614,10 @@
                         "🔔 Test Notification",
 
                         desktopNotificationsSupported
-                            && Notification.permission === "granted"
-                            ? "Desktop notifications are working."
-                            : desktopNotificationsSupported
-                                ? "In-page test alert. Enable desktop notifications for system alerts."
-                                : "Desktop notifications are unavailable here; showing an in-page alert."
+                            ?
+                            "Notifications are working."
+                            :
+                            "Running locally – showing in-page alerts instead."
 
                     );
 

@@ -43,8 +43,7 @@ completion message and sends an alert.
 - Enable **Sound** for the completion sound. **Test** plays a test sound
   when sound is enabled and sends a test notification. Desktop alerts are
   silent so they do not add a second system notification sound.
-- Choose **Enable notifications** to request desktop notification permission.
-  Desktop notifications depend on browser support, a secure context, and
+- Desktop notifications depend on browser support, a secure context, and
   permission. If unavailable, denied, or unsuccessful, alerts appear as
   in-page messages instead. Browsers may also restrict audio playback
   until you interact with the page.
