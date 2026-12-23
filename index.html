@@ -628,9 +628,11 @@
 
                 </div>
 
+                <!--
                 <div class="extra-help">
                     + Extra moves logout earlier; - Short moves it later.
                 </div>
+                -->
 
             </div>
 
@@ -720,7 +722,7 @@
 
                 <label for="snoozeMinutes">
 
-                    Snooze reminder
+                    Snooze Interval
 
                 </label>
 
@@ -1098,7 +1100,7 @@
                         clearTimeout(snoozeTimeout);
                         snoozeTimeout = null;
                         snoozeButton.disabled = true;
-                        snoozeStatus.innerText = "Logout time reached.";
+                        snoozeStatus.innerText = ""; //Logout time reached, clear status
 
                         playCompletionSound();
 
